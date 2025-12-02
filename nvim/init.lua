@@ -514,7 +514,7 @@ require('lazy').setup({
       --  - settings (table): Override the default settings passed when initializing the server.
       --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
       local servers = {
-        -- clangd = {},
+        clangd = {},
         -- gopls = {},
         -- pyright = {},
         -- rust_analyzer = {},
@@ -526,6 +526,7 @@ require('lazy').setup({
         -- But for many setups, the LSP (`tsserver`) will work just fine
         -- tsserver = {},
         --
+        --local servers = {
 
         lua_ls = {
           -- cmd = {...},
@@ -541,6 +542,7 @@ require('lazy').setup({
             },
           },
         },
+        elixirls = {},
       }
 
       -- Ensure the servers and tools above are installed
@@ -731,13 +733,13 @@ require('lazy').setup({
     priority = 1000, -- Make sure to load this before all the other start plugins.
     init = function()
       -- Configure tokyonight to be transparent
-      require('tokyonight').setup({
+      require('tokyonight').setup {
         transparent = true,
         styles = {
           sidebars = 'transparent',
           floats = 'transparent',
         },
-      })
+      }
 
       -- Load the colorscheme here.
       -- Like many other themes, this one has different styles, and you could load
