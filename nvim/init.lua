@@ -542,7 +542,13 @@ require('lazy').setup({
             },
           },
         },
-        elixirls = {},
+        -- elixirls = {
+        --   init_options = {
+        --     plugins = {
+        --       {name = "Phoenix.LiveView.HTMLFormatter", enabled = false},
+        --     },
+        --   },
+        -- },
       }
 
       -- Ensure the servers and tools above are installed
@@ -799,7 +805,7 @@ require('lazy').setup({
         'bash',
         'c',
         'diff',
-        'elixir',
+        -- 'elixir',
         'json',
         'heex',
         'html',
