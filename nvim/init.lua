@@ -23,7 +23,49 @@ vim.api.nvim_create_user_command(tlog_cmd_name, tlog_command, tlog_opts)
 
 local daily_cmd_name = 'Daily'
 local daily_command = function()
-  vim.cmd 'e ~/Documents/GDrive/notes/notes-daily.md'
+  local path = vim.fn.expand '~/Documents/notes/notes-daily.md'
+
+  local width = math.floor(vim.o.columns * 0.8)
+  local height = math.floor(vim.o.lines * 0.8)
+
+  -- Open the float on a throwaway buffer first, then `:edit` the file inside it.
+  -- `bufload()` cannot show the swap-file (E325) dialog from Lua and just errors;
+  -- `:edit` shows the normal interactive prompt instead.
+  local scratch = vim.api.nvim_create_buf(false, true)
+  vim.bo[scratch].bufhidden = 'wipe'
+  local win = vim.api.nvim_open_win(scratch, true, {
+    relative = 'editor',
+    width = width,
+    height = height,
+    col = math.floor((vim.o.columns - width) / 2),
+    row = math.floor((vim.o.lines - height) / 2),
+    style = 'minimal',
+    border = 'rounded',
+    title = ' Daily ',
+    title_pos = 'center',
+  })
+
+  local ok, err = pcall(vim.cmd.edit, vim.fn.fnameescape(path))
+  if not ok then
+    -- user answered (Q)uit/(A)bort at the swap prompt, or the file failed to open
+    if vim.api.nvim_win_is_valid(win) then
+      vim.api.nvim_win_close(win, true)
+    end
+    vim.notify('Daily: ' .. tostring(err), vim.log.levels.WARN)
+    return
+  end
+
+  local buf = vim.api.nvim_win_get_buf(win)
+  vim.bo[buf].buflisted = true
+  vim.wo[win].number = true
+  vim.wo[win].wrap = true
+
+  -- `q` in normal mode closes the window (buffer stays loaded)
+  vim.keymap.set('n', 'q', function()
+    if vim.api.nvim_win_is_valid(win) then
+      vim.api.nvim_win_close(win, false)
+    end
+  end, { buffer = buf, nowait = true, desc = 'Close Daily window' })
 end
 local daily_opts = { desc = 'Open Daily' }
 
@@ -225,7 +267,7 @@ require('lazy').setup({
       require('which-key').setup()
       -- Document existing key chains
       -- remove after 2024-09-20
-      -- require('which-key').register {
+      -- require('which-key').add {
       --   ['<leader>c'] = { name = '[C]ode', _ = 'which_key_ignore' },
       --   ['<leader>d'] = { name = '[D]ocument', _ = 'which_key_ignore' },
       --   ['<leader>r'] = { name = '[R]ename', _ = 'which_key_ignore' },
@@ -234,7 +276,7 @@ require('lazy').setup({
       --   ['<leader>t'] = { name = '[T]oggle', _ = 'which_key_ignore' },
       --   ['<leader>h'] = { name = 'Git [H]unk', _ = 'which_key_ignore' },
       -- }
-      require('which-key').register {
+      require('which-key').add {
         { '<leader>c', group = '[C]ode' },
         { '<leader>c_', hidden = true },
         { '<leader>d', group = '[D]ocument' },
@@ -249,14 +291,6 @@ require('lazy').setup({
         { '<leader>t_', hidden = true },
         { '<leader>w', group = '[W]orkspace' },
         { '<leader>w_', hidden = true },
-      }
-      -- visual mode
-      -- remove after 2024-09-20
-      -- require('which-key').register({
-      --   ['<leader>h'] = { 'Git [H]unk' },
-      -- }, { mode = 'v' })
-      require('which-key').register {
-        { '<leader>h', desc = 'Git [H]unk', mode = 'v' },
       }
     end,
   },
@@ -805,7 +839,7 @@ require('lazy').setup({
         'bash',
         'c',
         'diff',
-        -- 'elixir',
+        'elixir',
         'json',
         'heex',
         'html',
@@ -823,9 +857,12 @@ require('lazy').setup({
         -- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
         --  If you are experiencing weird indenting issues, add the language to
         --  the list of additional_vim_regex_highlighting and disabled languages for indent.
-        additional_vim_regex_highlighting = { 'ruby' },
+        additional_vim_regex_highlighting = { 'elixir' },
       },
-      indent = { enable = true, disable = { 'ruby' } },
+      indent = {
+        enable = true,
+        disable = { 'elixir' },
+      },
     },
     config = function(_, opts)
       -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
