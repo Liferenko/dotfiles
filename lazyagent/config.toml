@@ -1,0 +1,29 @@
+grouping_mode = "git"
+group = []
+
+[timing]
+refresh_interval_ms = 2000
+poll_tick_ms = 100
+
+[layout]
+sidebar_percent = 25
+main_percent = 50
+sidebar_2col_percent = 30
+
+[sidebar]
+local_marker = "●"
+remote_marker = "◆"
+
+[keys]
+quit = "q"
+down = "j"
+up = "k"
+top = "g"
+bottom = "G"
+detail_show = "l"
+detail_hide = "h"
+search = "/"
+refresh = "r"
+cycle_group = "Tab"
+
+[theme]
