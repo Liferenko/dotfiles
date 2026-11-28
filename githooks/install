@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+HOOK="$HOME/.config/githooks/secrets_guard"
+
+if [ "$#" -ne 1 ]; then
+    printf 'usage: %s <repo-path>\n' "$0" >&2
+    exit 2
+fi
+
+ROOT="$(git -C "$1" rev-parse --show-toplevel 2>/dev/null)" || {
+    printf 'not a git repository: %s\n' "$1" >&2
+    exit 1
+}
+
+HOOKS="$(git -C "$ROOT" rev-parse --git-path hooks)"
+case "$HOOKS" in
+    /*) ;;
+    *) HOOKS="$ROOT/$HOOKS" ;;
+esac
+mkdir -p "$HOOKS"
+TARGET="$HOOKS/pre-commit"
+
+if [ -e "$TARGET" ] || [ -L "$TARGET" ]; then
+    if [ "$(readlink "$TARGET" 2>/dev/null || true)" = "$HOOK" ]; then
+        printf 'already installed: %s\n' "$ROOT"
+        exit 0
+    fi
+    printf 'refuse to overwrite existing hook: %s\n' "$TARGET" >&2
+    exit 1
+fi
+
+ln -s "$HOOK" "$TARGET"
+printf 'installed: %s\n' "$TARGET"
