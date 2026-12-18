@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "ansvar": {
+      "type": "remote",
+      "url": "https://gateway.ansvar.eu/mcp",
+      "enabled": true
+    },
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": [
+          "/Users/liferenko/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "/Users/liferenko",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      }
+    }
+  }
+}

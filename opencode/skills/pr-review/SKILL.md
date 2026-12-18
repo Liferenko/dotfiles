@@ -1,0 +1,1 @@
+/Users/liferenko/pets/ai/opencode/skills/pr-review/SKILL.md
